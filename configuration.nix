@@ -13,6 +13,7 @@
       ./audioserver.nix
       ./spotifyd.nix
       ./mpd.nix
+      ./snapclient.nix
     ];
 
   services.logind.settings.Login = {
@@ -33,7 +34,7 @@
   systemd.services.NetworkManager-dispatcher.enable = false;
 
   # Set your time zone.
-  #time.timeZone = "Europe/Amsterdam";
+  time.timeZone = "Europe/Berlin";
 
 
   # Select internationalisation properties.

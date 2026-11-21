@@ -9,7 +9,6 @@ let
 
   # get nixpkgs unstable, because 25.11 stable only has the broken spotifyd 0.4.1
   # https://wiki.nixos.org/wiki/FAQ#How_can_I_install_a_package_from_unstable_while_remaining_on_the_stable_channel.3F
-  # fixed with https://github.com/NixOS/nixpkgs/pull/485965
   unstable = import <nixos-unstable> {
     config = config.nixpkgs.config;
   };
@@ -27,7 +26,9 @@ in
       backend = "pulseaudio";
       device_name = "nosonos";
       zeroconf_port = spotifyd_port;
-      use_mpris = false;
+      use_mpris = false;  # TODO: full local control w/o spotify app. needs D-Bus
+      initial_volume = 70;
+      on_song_change_hook = pkgs.writeScript "mpc-pause" ''${pkgs.mpc}/bin/mpc --quiet pause'';
     };
   };
   systemd.services.spotifyd.serviceConfig.SupplementaryGroups = [ "pipewire" ];
@@ -40,6 +41,6 @@ in
     description = "Restart spotifyd on suspend/resume, because its connections error out on next use";
     after = [ "suspend.target" ];
     wantedBy = [ "suspend.target" ];
-    script = ''${pkgs.systemd}/bin/systemctl --no-block restart offlineimap@%i.service'';
+    script = ''${pkgs.systemd}/bin/systemctl --no-block restart spotifyd.service'';
   };
 }
